@@ -2,8 +2,8 @@ import Lake
 open Lake DSL
 open System
 
-package ray4lean where
-  version := v!"0.1.0"
+package ray4leanlib where
+  version := v!"0.2.0"
   leanOptions := #[
     ⟨`autoImplicit, false⟩,
     ⟨`relaxedAutoImplicit, false⟩
@@ -65,4 +65,24 @@ lean_exe audioDemo where
 lean_exe tests where
   srcDir := "tests"
   root := `Test
+  moreLinkArgs := linkArgs
+
+lean_exe textDemo where
+  srcDir := "src"
+  root := `Examples.TextDemo
+  moreLinkArgs := linkArgs
+
+lean_exe modelDemo where
+  srcDir := "src"
+  root := `Examples.ModelDemo
+  moreLinkArgs := linkArgs
+
+lean_exe shaderDemo where
+  srcDir := "src"
+  root := `Examples.ShaderDemo
+  moreLinkArgs := linkArgs
+
+lean_exe musicDemo where
+  srcDir := "src"
+  root := `Examples.MusicDemo
   moreLinkArgs := linkArgs

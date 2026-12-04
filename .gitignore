@@ -14,3 +14,6 @@ docs/logs/
 *.trace
 *.hash
 .DS_Store
+
+__pycache__/
+*.pyc

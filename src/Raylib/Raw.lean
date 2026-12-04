@@ -1,3 +1,4 @@
+import Raylib.Types
 import Raylib.Enums
 
 /-!
@@ -421,5 +422,234 @@ opaque setMusicPanRaw (music : USize) (pan : Float32) : IO Unit
 opaque getMusicTimeLengthRaw (music : USize) : Float32
 @[extern "rlw_get_music_time_played"]
 opaque getMusicTimePlayedRaw (music : USize) : Float32
+
+/-! ## Fonts -/
+
+@[extern "rlw_get_font_default"]
+opaque getFontDefaultRaw : IO USize
+@[extern "rlw_load_font"]
+opaque loadFontRaw (fileName : @& String) : IO USize
+@[extern "rlw_load_font_ex"]
+opaque loadFontExRaw (fileName : @& String) (size : Int32) : IO USize
+@[extern "rlw_unload_font"]
+opaque unloadFontRaw (font : USize) : IO Unit
+@[extern "rlw_is_font_valid"]
+opaque isFontValidRaw (font : USize) : Bool
+@[extern "rlw_draw_text_ex"]
+opaque drawTextExRaw (font : USize) (text : @& String)
+  (x y size spacing : Float32) (tint : UInt32) : IO Unit
+@[extern "rlw_draw_text_pro"]
+opaque drawTextProRaw (font : USize) (text : @& String)
+  (x y ox oy rotation size spacing : Float32) (tint : UInt32) : IO Unit
+@[extern "rlw_measure_text_ex"]
+opaque measureTextExRaw (font : USize) (text : @& String)
+  (size spacing : Float32) : IO ByteArray
+
+/-! ## Meshes and models -/
+
+@[extern "rlw_gen_mesh_poly"]
+opaque genMeshPolyRaw (sides : Int32) (radius : Float32) : IO USize
+@[extern "rlw_gen_mesh_plane"]
+opaque genMeshPlaneRaw (width length : Float32) (resX resZ : Int32) : IO USize
+@[extern "rlw_gen_mesh_cube"]
+opaque genMeshCubeRaw (width height length : Float32) : IO USize
+@[extern "rlw_gen_mesh_sphere"]
+opaque genMeshSphereRaw (radius : Float32) (rings slices : Int32) : IO USize
+@[extern "rlw_gen_mesh_hemisphere"]
+opaque genMeshHemisphereRaw (radius : Float32) (rings slices : Int32) : IO USize
+@[extern "rlw_gen_mesh_cylinder"]
+opaque genMeshCylinderRaw (radius height : Float32) (slices : Int32) : IO USize
+@[extern "rlw_gen_mesh_cone"]
+opaque genMeshConeRaw (radius height : Float32) (slices : Int32) : IO USize
+@[extern "rlw_gen_mesh_torus"]
+opaque genMeshTorusRaw (radius size : Float32) (radSeg sides : Int32) : IO USize
+@[extern "rlw_gen_mesh_knot"]
+opaque genMeshKnotRaw (radius size : Float32) (radSeg sides : Int32) : IO USize
+@[extern "rlw_load_model"]
+opaque loadModelRaw (fileName : @& String) : IO USize
+@[extern "rlw_load_model_from_mesh"]
+opaque loadModelFromMeshRaw (mesh : USize) : IO USize
+@[extern "rlw_unload_model"]
+opaque unloadModelRaw (model : USize) : IO Unit
+@[extern "rlw_unload_mesh"]
+opaque unloadMeshRaw (mesh : USize) : IO Unit
+@[extern "rlw_is_model_valid"]
+opaque isModelValidRaw (model : USize) : Bool
+@[extern "rlw_draw_model"]
+opaque drawModelRaw (model : USize) (x y z : Float32) (scale : Float32) (tint : UInt32) : IO Unit
+@[extern "rlw_draw_model_ex"]
+opaque drawModelExRaw (model : USize) (x y z : Float32)
+  (ax ay az : Float32) (angle : Float32) (sx sy sz : Float32) (tint : UInt32) : IO Unit
+@[extern "rlw_draw_model_wires"]
+opaque drawModelWiresRaw (model : USize) (x y z : Float32) (scale : Float32) (tint : UInt32) : IO Unit
+@[extern "rlw_draw_model_wires_ex"]
+opaque drawModelWiresExRaw (model : USize) (x y z : Float32)
+  (ax ay az : Float32) (angle : Float32) (sx sy sz : Float32) (tint : UInt32) : IO Unit
+@[extern "rlw_get_model_bounding_box"]
+opaque getModelBoundingBoxRaw (model : USize) : IO ByteArray
+@[extern "rlw_get_mesh_bounding_box"]
+opaque getMeshBoundingBoxRaw (mesh : USize) : IO ByteArray
+@[extern "rlw_draw_bounding_box"]
+opaque drawBoundingBoxRaw (x1 y1 z1 x2 y2 z2 : Float32) (color : UInt32) : IO Unit
+
+/-! ## Shaders -/
+
+@[extern "rlw_load_shader"]
+opaque loadShaderRaw (vsFileName fsFileName : @& String) : IO USize
+@[extern "rlw_load_shader_from_memory"]
+opaque loadShaderFromMemoryRaw (vsCode fsCode : @& String) : IO USize
+@[extern "rlw_unload_shader"]
+opaque unloadShaderRaw (shader : USize) : IO Unit
+@[extern "rlw_is_shader_valid"]
+opaque isShaderValidRaw (shader : USize) : Bool
+@[extern "rlw_begin_shader_mode"]
+opaque beginShaderModeRaw (shader : USize) : IO Unit
+@[extern "rlw_end_shader_mode"]
+opaque endShaderModeRaw : IO Unit
+@[extern "rlw_get_shader_location"]
+opaque getShaderLocationRaw (shader : USize) (name : @& String) : Int32
+@[extern "rlw_set_shader_value_float"]
+opaque setShaderValueFloatRaw (shader : USize) (loc : Int32) (value : Float32) : IO Unit
+@[extern "rlw_set_shader_value_vec2"]
+opaque setShaderValueVec2Raw (shader : USize) (loc : Int32) (x y : Float32) : IO Unit
+@[extern "rlw_set_shader_value_vec3"]
+opaque setShaderValueVec3Raw (shader : USize) (loc : Int32) (x y z : Float32) : IO Unit
+@[extern "rlw_set_shader_value_vec4"]
+opaque setShaderValueVec4Raw (shader : USize) (loc : Int32) (x y z w : Float32) : IO Unit
+@[extern "rlw_set_shader_value_int"]
+opaque setShaderValueIntRaw (shader : USize) (loc : Int32) (value : Int32) : IO Unit
+@[extern "rlw_set_shader_value_matrix"]
+opaque setShaderValueMatrixRaw (shader : USize) (loc : Int32)
+  (m0 m4 m8 m12 m1 m5 m9 m13 m2 m6 m10 m14 m3 m7 m11 m15 : Float32) : IO Unit
+@[extern "rlw_set_shader_value_texture"]
+opaque setShaderValueTextureRaw (shader : USize) (loc : Int32) (texture : Texture2D) : IO Unit
+
+/-! ## Cameras and 3D collision -/
+
+@[extern "rlw_update_camera"]
+opaque updateCameraRaw (px py pz : Float32) (tx ty tz : Float32) (ux uy uz : Float32)
+  (fovy : Float32) (projection mode : Int32) : IO ByteArray
+@[extern "rlw_get_camera_matrix"]
+opaque getCameraMatrixRaw (px py pz : Float32) (tx ty tz : Float32) (ux uy uz : Float32)
+  (fovy : Float32) (projection : Int32) : IO ByteArray
+@[extern "rlw_get_screen_to_world_ray"]
+opaque getScreenToWorldRayRaw (px py pz : Float32) (tx ty tz : Float32) (ux uy uz : Float32)
+  (fovy : Float32) (projection : Int32) (x y : Float32) : IO ByteArray
+@[extern "rlw_get_world_to_screen"]
+opaque getWorldToScreenRaw (px py pz : Float32) (tx ty tz : Float32) (ux uy uz : Float32)
+  (fovy : Float32) (projection : Int32) (x y z : Float32) : IO ByteArray
+@[extern "rlw_get_world_to_screen_ex"]
+opaque getWorldToScreenExRaw (px py pz : Float32) (tx ty tz : Float32) (ux uy uz : Float32)
+  (fovy : Float32) (projection : Int32) (x y z : Float32) (width height : Int32) : IO ByteArray
+@[extern "rlw_get_world_to_screen_2d"]
+opaque getWorldToScreen2DRaw (ox oy tx ty rotation zoom : Float32)
+  (x y : Float32) : IO ByteArray
+@[extern "rlw_get_screen_to_world_2d"]
+opaque getScreenToWorld2DRaw (ox oy tx ty rotation zoom : Float32)
+  (x y : Float32) : IO ByteArray
+@[extern "rlw_check_collision_boxes"]
+opaque checkCollisionBoxesRaw (aMinX aMinY aMinZ aMaxX aMaxY aMaxZ
+  bMinX bMinY bMinZ bMaxX bMaxY bMaxZ : Float32) : Bool
+@[extern "rlw_check_collision_box_sphere"]
+opaque checkCollisionBoxSphereRaw (minX minY minZ maxX maxY maxZ
+  cx cy cz radius : Float32) : Bool
+@[extern "rlw_get_ray_collision_sphere"]
+opaque getRayCollisionSphereRaw (px py pz dx dy dz cx cy cz radius : Float32) : IO ByteArray
+@[extern "rlw_get_ray_collision_box"]
+opaque getRayCollisionBoxRaw (px py pz dx dy dz
+  minX minY minZ maxX maxY maxZ : Float32) : IO ByteArray
+@[extern "rlw_get_ray_collision_triangle"]
+opaque getRayCollisionTriangleRaw (px py pz dx dy dz
+  x1 y1 z1 x2 y2 z2 x3 y3 z3 : Float32) : IO ByteArray
+
+/-! ## Gamepad, touch and gestures -/
+
+@[extern "rlw_is_gamepad_available"]
+opaque isGamepadAvailableRaw (gamepad : Int32) : Bool
+@[extern "rlw_is_gamepad_button_down"]
+opaque isGamepadButtonDownRaw (gamepad button : Int32) : Bool
+@[extern "rlw_is_gamepad_button_pressed"]
+opaque isGamepadButtonPressedRaw (gamepad button : Int32) : Bool
+@[extern "rlw_is_gamepad_button_released"]
+opaque isGamepadButtonReleasedRaw (gamepad button : Int32) : Bool
+@[extern "rlw_is_gamepad_button_up"]
+opaque isGamepadButtonUpRaw (gamepad button : Int32) : Bool
+@[extern "rlw_get_gamepad_button_pressed"]
+opaque getGamepadButtonPressedRaw : Unit → Int32
+@[extern "rlw_get_gamepad_axis_count"]
+opaque getGamepadAxisCountRaw (gamepad : Int32) : Int32
+@[extern "rlw_get_gamepad_axis_movement"]
+opaque getGamepadAxisMovementRaw (gamepad axis : Int32) : Float32
+@[extern "rlw_set_gamepad_mappings"]
+opaque setGamepadMappingsRaw (mappings : @& String) : Int32
+@[extern "rlw_get_touch_x"]
+opaque getTouchXRaw : IO Int32
+@[extern "rlw_get_touch_y"]
+opaque getTouchYRaw : IO Int32
+@[extern "rlw_get_touch_point_id"]
+opaque getTouchPointIdRaw (index : Int32) : Int32
+@[extern "rlw_get_touch_point_count"]
+opaque getTouchPointCountRaw : IO Int32
+@[extern "rlw_get_touch_position"]
+opaque getTouchPositionRaw (index : Int32) : IO ByteArray
+@[extern "rlw_set_gestures_enabled"]
+opaque setGesturesEnabledRaw (flags : Gesture) : IO Unit
+@[extern "rlw_is_gesture_detected"]
+opaque isGestureDetectedRaw (gesture : Gesture) : Bool
+@[extern "rlw_get_gesture_detected"]
+opaque getGestureDetectedRaw : IO Int32
+@[extern "rlw_get_gesture_hold_duration"]
+opaque getGestureHoldDurationRaw : IO Float32
+@[extern "rlw_get_gesture_drag_angle"]
+opaque getGestureDragAngleRaw : IO Float32
+@[extern "rlw_get_gesture_pinch_angle"]
+opaque getGesturePinchAngleRaw : IO Float32
+@[extern "rlw_get_gesture_drag_vector"]
+opaque getGestureDragVectorRaw : Unit → IO ByteArray
+@[extern "rlw_get_gesture_pinch_vector"]
+opaque getGesturePinchVectorRaw : Unit → IO ByteArray
+
+/-! ## Window, clipboard and random extras -/
+
+@[extern "rlw_get_window_position"]
+opaque getWindowPositionRaw : IO ByteArray
+@[extern "rlw_get_current_monitor"]
+opaque getCurrentMonitorRaw : IO Int32
+@[extern "rlw_get_monitor_position"]
+opaque getMonitorPositionRaw (monitor : Int32) : IO ByteArray
+@[extern "rlw_get_monitor_physical_width"]
+opaque getMonitorPhysicalWidthRaw (monitor : Int32) : IO Int32
+@[extern "rlw_get_monitor_physical_height"]
+opaque getMonitorPhysicalHeightRaw (monitor : Int32) : IO Int32
+@[extern "rlw_get_monitor_name"]
+opaque getMonitorNameRaw (monitor : Int32) : IO ByteArray
+@[extern "rlw_set_window_min_size"]
+opaque setWindowMinSizeRaw (width height : Int32) : IO Unit
+@[extern "rlw_set_window_max_size"]
+opaque setWindowMaxSizeRaw (width height : Int32) : IO Unit
+@[extern "rlw_set_window_focused"]
+opaque setWindowFocusedRaw : IO Unit
+@[extern "rlw_clear_window_state"]
+opaque clearWindowStateRaw (flags : ConfigFlags) : IO Unit
+@[extern "rlw_is_window_state"]
+opaque isWindowStateRaw (flags : ConfigFlags) : Bool
+@[extern "rlw_set_window_icon"]
+opaque setWindowIconRaw (image : USize) : IO Unit
+@[extern "rlw_get_clipboard_text"]
+opaque getClipboardTextRaw : IO ByteArray
+@[extern "rlw_set_clipboard_text"]
+opaque setClipboardTextRaw (text : @& String) : IO Unit
+@[extern "rlw_get_clipboard_image"]
+opaque getClipboardImageRaw : IO USize
+@[extern "rlw_set_random_seed"]
+opaque setRandomSeedRaw (seed : UInt32) : IO Unit
+@[extern "rlw_get_random_value"]
+opaque getRandomValueRaw (min max : Int32) : Int32
+@[extern "rlw_open_url"]
+opaque openURLRaw (url : @& String) : IO Unit
+@[extern "rlw_get_application_directory"]
+opaque getApplicationDirectoryRaw : IO ByteArray
+@[extern "rlw_is_file_dropped"]
+opaque isFileDroppedRaw : IO Bool
 
 end Raylib

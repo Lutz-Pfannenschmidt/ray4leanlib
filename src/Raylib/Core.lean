@@ -83,4 +83,53 @@ def withWindow {α : Type} (width height : Int32) (title : String) (body : IO α
   finally
     closeWindow
 
+/-! ## Window, monitor, clipboard and random extras -/
+
+private def readU32 (bytes : ByteArray) (offset : Nat) : UInt32 :=
+  (bytes.get! offset).toUInt32 |||
+  ((bytes.get! (offset + 1)).toUInt32 <<< 8) |||
+  ((bytes.get! (offset + 2)).toUInt32 <<< 16) |||
+  ((bytes.get! (offset + 3)).toUInt32 <<< 24)
+
+private def readF32 (bytes : ByteArray) (offset : Nat) : Float32 :=
+  Float32.ofBits (readU32 bytes offset)
+
+private def vec2OfBytes (bytes : ByteArray) : Vector2 :=
+  if bytes.size < 8 then {} else
+  { x := readF32 bytes 0, y := readF32 bytes 4 }
+
+private def stringOfBytes (bytes : ByteArray) : String :=
+  String.fromUTF8! bytes
+
+def getWindowPosition : IO Vector2 := do
+  return vec2OfBytes (← getWindowPositionRaw)
+
+def getCurrentMonitor : IO Int32 := getCurrentMonitorRaw
+def getMonitorPosition (monitor : Int32) : IO Vector2 := do
+  return vec2OfBytes (← getMonitorPositionRaw monitor)
+def getMonitorPhysicalWidth (monitor : Int32) : IO Int32 := getMonitorPhysicalWidthRaw monitor
+def getMonitorPhysicalHeight (monitor : Int32) : IO Int32 := getMonitorPhysicalHeightRaw monitor
+def getMonitorName (monitor : Int32) : IO String := do
+  return stringOfBytes (← getMonitorNameRaw monitor)
+
+def setWindowMinSize (width height : Int32) : IO Unit := setWindowMinSizeRaw width height
+def setWindowMaxSize (width height : Int32) : IO Unit := setWindowMaxSizeRaw width height
+def setWindowFocused : IO Unit := setWindowFocusedRaw
+def clearWindowState (flags : ConfigFlags) : IO Unit := clearWindowStateRaw flags
+def isWindowState (flags : ConfigFlags) : Bool := isWindowStateRaw flags
+def setWindowIcon (image : Image) : IO Unit := setWindowIconRaw image.ptr
+
+def getClipboardText : IO String := do
+  return stringOfBytes (← getClipboardTextRaw)
+def setClipboardText (text : String) : IO Unit := setClipboardTextRaw text
+def getClipboardImage : IO Image := do
+  return { ptr := ← getClipboardImageRaw }
+
+def setRandomSeed (seed : UInt32) : IO Unit := setRandomSeedRaw seed
+def getRandomValue (min max : Int32) : Int32 := getRandomValueRaw min max
+def openURL (url : String) : IO Unit := openURLRaw url
+def getApplicationDirectory : IO String := do
+  return stringOfBytes (← getApplicationDirectoryRaw)
+def isFileDropped : IO Bool := isFileDroppedRaw
+
 end Raylib

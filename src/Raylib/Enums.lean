@@ -202,6 +202,53 @@ def perspective  : CameraProjection := 0
 def orthographic : CameraProjection := 1
 end CameraProjection
 
+/-- Camera system mode (raylib `CameraMode`). -/
+abbrev CameraMode := Int32
+
+namespace CameraMode
+def custom      : CameraMode := 0
+def free        : CameraMode := 1
+def orbital     : CameraMode := 2
+def firstPerson : CameraMode := 3
+def thirdPerson : CameraMode := 4
+end CameraMode
+
+/-- Gamepad buttons (raylib `GamepadButton`). -/
+abbrev GamepadButton := Int32
+
+namespace GamepadButton
+def unknown         : GamepadButton := 0
+def leftFaceUp       : GamepadButton := 1
+def leftFaceRight    : GamepadButton := 2
+def leftFaceDown     : GamepadButton := 3
+def leftFaceLeft     : GamepadButton := 4
+def rightFaceUp      : GamepadButton := 5
+def rightFaceRight   : GamepadButton := 6
+def rightFaceDown    : GamepadButton := 7
+def rightFaceLeft    : GamepadButton := 8
+def leftTrigger1     : GamepadButton := 9
+def leftTrigger2     : GamepadButton := 10
+def rightTrigger1    : GamepadButton := 11
+def rightTrigger2    : GamepadButton := 12
+def middleLeft       : GamepadButton := 13
+def middle           : GamepadButton := 14
+def middleRight      : GamepadButton := 15
+def leftThumb        : GamepadButton := 16
+def rightThumb       : GamepadButton := 17
+end GamepadButton
+
+/-- Gamepad axes (raylib `GamepadAxis`). -/
+abbrev GamepadAxis := Int32
+
+namespace GamepadAxis
+def leftX        : GamepadAxis := 0
+def leftY        : GamepadAxis := 1
+def rightX       : GamepadAxis := 2
+def rightY       : GamepadAxis := 3
+def leftTrigger  : GamepadAxis := 4
+def rightTrigger : GamepadAxis := 5
+end GamepadAxis
+
 /-- Gesture flags (raylib `Gesture`). -/
 abbrev Gesture := UInt32
 

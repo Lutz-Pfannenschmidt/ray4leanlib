@@ -1054,3 +1054,627 @@ LEAN_EXPORT float rlw_get_music_time_played(size_t handle) {
     Music *music = (Music *)handle;
     return music == NULL ? 0.0f : GetMusicTimePlayed(*music);
 }
+
+/* ------------------------------------------------------------------------- */
+/* Fonts                                                                     */
+/* ------------------------------------------------------------------------- */
+
+static Font *font_alloc(Font font) {
+    Font *out = (Font *)malloc(sizeof(Font));
+    if (out != NULL) *out = font;
+    return out;
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_font_default(void) {
+    Font font = GetFontDefault();
+    return io_ok_usize((size_t)font_alloc(font));
+}
+
+LEAN_EXPORT lean_obj_res rlw_load_font(lean_object *fileName) {
+    Font font = LoadFont(lean_string_cstr(fileName));
+    return io_ok_usize((size_t)font_alloc(font));
+}
+
+LEAN_EXPORT lean_obj_res rlw_load_font_ex(lean_object *fileName, int32_t size) {
+    Font font = LoadFontEx(lean_string_cstr(fileName), (int)size, NULL, 0);
+    return io_ok_usize((size_t)font_alloc(font));
+}
+
+LEAN_EXPORT lean_obj_res rlw_unload_font(size_t handle) {
+    Font *font = (Font *)handle;
+    if (font != NULL) {
+        UnloadFont(*font);
+        free(font);
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT uint8_t rlw_is_font_valid(size_t handle) {
+    Font *font = (Font *)handle;
+    return (font != NULL && IsFontValid(*font)) ? 1 : 0;
+}
+
+LEAN_EXPORT lean_obj_res rlw_draw_text_ex(size_t handle, lean_object *text,
+        float x, float y, float size, float spacing, uint32_t tint) {
+    Font *font = (Font *)handle;
+    if (font != NULL) {
+        DrawTextEx(*font, lean_string_cstr(text), vec2(x, y), size, spacing, color_from_u32(tint));
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_draw_text_pro(size_t handle, lean_object *text,
+        float x, float y, float ox, float oy, float rotation,
+        float size, float spacing, uint32_t tint) {
+    Font *font = (Font *)handle;
+    if (font != NULL) {
+        DrawTextPro(*font, lean_string_cstr(text), vec2(x, y), vec2(ox, oy),
+            rotation, size, spacing, color_from_u32(tint));
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_measure_text_ex(size_t handle, lean_object *text,
+        float size, float spacing) {
+    Font *font = (Font *)handle;
+    Vector2 out = { 0 };
+    if (font != NULL) out = MeasureTextEx(*font, lean_string_cstr(text), size, spacing);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+/* ------------------------------------------------------------------------- */
+/* Meshes and models                                                         */
+/* ------------------------------------------------------------------------- */
+
+static Mesh *mesh_alloc(Mesh mesh) {
+    Mesh *out = (Mesh *)malloc(sizeof(Mesh));
+    if (out != NULL) *out = mesh;
+    return out;
+}
+
+static Model *model_alloc(Model model) {
+    Model *out = (Model *)malloc(sizeof(Model));
+    if (out != NULL) *out = model;
+    return out;
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_poly(int32_t sides, float radius) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshPoly((int)sides, radius)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_plane(float width, float length, int32_t resX, int32_t resZ) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshPlane(width, length, (int)resX, (int)resZ)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_cube(float width, float height, float length) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshCube(width, height, length)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_sphere(float radius, int32_t rings, int32_t slices) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshSphere(radius, (int)rings, (int)slices)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_hemisphere(float radius, int32_t rings, int32_t slices) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshHemiSphere(radius, (int)rings, (int)slices)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_cylinder(float radius, float height, int32_t slices) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshCylinder(radius, height, (int)slices)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_cone(float radius, float height, int32_t slices) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshCone(radius, height, (int)slices)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_torus(float radius, float size, int32_t radSeg, int32_t sides) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshTorus(radius, size, (int)radSeg, (int)sides)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_gen_mesh_knot(float radius, float size, int32_t radSeg, int32_t sides) {
+    return io_ok_usize((size_t)mesh_alloc(GenMeshKnot(radius, size, (int)radSeg, (int)sides)));
+}
+
+LEAN_EXPORT lean_obj_res rlw_load_model(lean_object *fileName) {
+    return io_ok_usize((size_t)model_alloc(LoadModel(lean_string_cstr(fileName))));
+}
+
+LEAN_EXPORT lean_obj_res rlw_load_model_from_mesh(size_t meshHandle) {
+    Mesh *mesh = (Mesh *)meshHandle;
+    Model model = { 0 };
+    if (mesh != NULL) {
+        model = LoadModelFromMesh(*mesh);
+        free(mesh);
+    }
+    return io_ok_usize((size_t)model_alloc(model));
+}
+
+LEAN_EXPORT lean_obj_res rlw_unload_model(size_t handle) {
+    Model *model = (Model *)handle;
+    if (model != NULL) {
+        UnloadModel(*model);
+        free(model);
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_unload_mesh(size_t handle) {
+    Mesh *mesh = (Mesh *)handle;
+    if (mesh != NULL) {
+        UnloadMesh(*mesh);
+        free(mesh);
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT uint8_t rlw_is_model_valid(size_t handle) {
+    Model *model = (Model *)handle;
+    return (model != NULL && IsModelValid(*model)) ? 1 : 0;
+}
+
+LEAN_EXPORT lean_obj_res rlw_draw_model(size_t handle, float x, float y, float z, float scale, uint32_t tint) {
+    Model *model = (Model *)handle;
+    if (model != NULL) DrawModel(*model, vec3(x, y, z), scale, color_from_u32(tint));
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_draw_model_ex(size_t handle, float x, float y, float z,
+        float ax, float ay, float az, float angle, float sx, float sy, float sz, uint32_t tint) {
+    Model *model = (Model *)handle;
+    if (model != NULL) {
+        DrawModelEx(*model, vec3(x, y, z), vec3(ax, ay, az), angle, vec3(sx, sy, sz), color_from_u32(tint));
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_draw_model_wires(size_t handle, float x, float y, float z, float scale, uint32_t tint) {
+    Model *model = (Model *)handle;
+    if (model != NULL) DrawModelWires(*model, vec3(x, y, z), scale, color_from_u32(tint));
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_draw_model_wires_ex(size_t handle, float x, float y, float z,
+        float ax, float ay, float az, float angle, float sx, float sy, float sz, uint32_t tint) {
+    Model *model = (Model *)handle;
+    if (model != NULL) {
+        DrawModelWiresEx(*model, vec3(x, y, z), vec3(ax, ay, az), angle, vec3(sx, sy, sz), color_from_u32(tint));
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_model_bounding_box(size_t handle) {
+    Model *model = (Model *)handle;
+    BoundingBox box = { 0 };
+    if (model != NULL) box = GetModelBoundingBox(*model);
+    return io_ok_bytes(&box, sizeof(box));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_mesh_bounding_box(size_t handle) {
+    Mesh *mesh = (Mesh *)handle;
+    BoundingBox box = { 0 };
+    if (mesh != NULL) box = GetMeshBoundingBox(*mesh);
+    return io_ok_bytes(&box, sizeof(box));
+}
+
+LEAN_EXPORT lean_obj_res rlw_draw_bounding_box(float x1, float y1, float z1, float x2, float y2, float z2, uint32_t color) {
+    BoundingBox box = { 0 };
+    box.min = vec3(x1, y1, z1);
+    box.max = vec3(x2, y2, z2);
+    DrawBoundingBox(box, color_from_u32(color));
+    return io_ok_unit();
+}
+
+/* ------------------------------------------------------------------------- */
+/* Shaders                                                                   */
+/* ------------------------------------------------------------------------- */
+
+static Shader *shader_alloc(Shader shader) {
+    Shader *out = (Shader *)malloc(sizeof(Shader));
+    if (out != NULL) *out = shader;
+    return out;
+}
+
+LEAN_EXPORT lean_obj_res rlw_load_shader(lean_object *vsFileName, lean_object *fsFileName) {
+    Shader shader = LoadShader(lean_string_cstr(vsFileName), lean_string_cstr(fsFileName));
+    return io_ok_usize((size_t)shader_alloc(shader));
+}
+
+LEAN_EXPORT lean_obj_res rlw_load_shader_from_memory(lean_object *vsCode, lean_object *fsCode) {
+    Shader shader = LoadShaderFromMemory(lean_string_cstr(vsCode), lean_string_cstr(fsCode));
+    return io_ok_usize((size_t)shader_alloc(shader));
+}
+
+LEAN_EXPORT lean_obj_res rlw_unload_shader(size_t handle) {
+    Shader *shader = (Shader *)handle;
+    if (shader != NULL) {
+        UnloadShader(*shader);
+        free(shader);
+    }
+    return io_ok_unit();
+}
+
+LEAN_EXPORT uint8_t rlw_is_shader_valid(size_t handle) {
+    Shader *shader = (Shader *)handle;
+    return (shader != NULL && IsShaderValid(*shader)) ? 1 : 0;
+}
+
+LEAN_EXPORT lean_obj_res rlw_begin_shader_mode(size_t handle) {
+    Shader *shader = (Shader *)handle;
+    if (shader != NULL) BeginShaderMode(*shader);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_end_shader_mode(void) {
+    EndShaderMode();
+    return io_ok_unit();
+}
+
+LEAN_EXPORT int32_t rlw_get_shader_location(size_t handle, lean_object *name) {
+    Shader *shader = (Shader *)handle;
+    return shader == NULL ? -1 : GetShaderLocation(*shader, lean_string_cstr(name));
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_shader_value_float(size_t handle, int32_t loc, float value) {
+    Shader *shader = (Shader *)handle;
+    if (shader != NULL) SetShaderValue(*shader, (int)loc, &value, SHADER_UNIFORM_FLOAT);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_shader_value_vec2(size_t handle, int32_t loc, float x, float y) {
+    Shader *shader = (Shader *)handle;
+    Vector2 value = { x, y };
+    if (shader != NULL) SetShaderValue(*shader, (int)loc, &value, SHADER_UNIFORM_VEC2);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_shader_value_vec3(size_t handle, int32_t loc, float x, float y, float z) {
+    Shader *shader = (Shader *)handle;
+    Vector3 value = { x, y, z };
+    if (shader != NULL) SetShaderValue(*shader, (int)loc, &value, SHADER_UNIFORM_VEC3);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_shader_value_vec4(size_t handle, int32_t loc, float x, float y, float z, float w) {
+    Shader *shader = (Shader *)handle;
+    Vector4 value = { x, y, z, w };
+    if (shader != NULL) SetShaderValue(*shader, (int)loc, &value, SHADER_UNIFORM_VEC4);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_shader_value_int(size_t handle, int32_t loc, int32_t value) {
+    Shader *shader = (Shader *)handle;
+    if (shader != NULL) SetShaderValue(*shader, (int)loc, &value, SHADER_UNIFORM_INT);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_shader_value_matrix(size_t handle, int32_t loc,
+        float m0, float m4, float m8, float m12,
+        float m1, float m5, float m9, float m13,
+        float m2, float m6, float m10, float m14,
+        float m3, float m7, float m11, float m15) {
+    Shader *shader = (Shader *)handle;
+    Matrix value = { 0 };
+    value.m0 = m0; value.m4 = m4; value.m8 = m8; value.m12 = m12;
+    value.m1 = m1; value.m5 = m5; value.m9 = m9; value.m13 = m13;
+    value.m2 = m2; value.m6 = m6; value.m10 = m10; value.m14 = m14;
+    value.m3 = m3; value.m7 = m7; value.m11 = m11; value.m15 = m15;
+    if (shader != NULL) SetShaderValueMatrix(*shader, (int)loc, value);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_shader_value_texture(size_t handle, int32_t loc,
+        uint32_t textureId, int32_t textureWidth, int32_t textureHeight) {
+    Shader *shader = (Shader *)handle;
+    if (shader != NULL) {
+        SetShaderValueTexture(*shader, (int)loc, texture_from_parts(textureId, textureWidth, textureHeight));
+    }
+    return io_ok_unit();
+}
+
+/* ------------------------------------------------------------------------- */
+/* Cameras and 3D collision                                                  */
+/* ------------------------------------------------------------------------- */
+
+static Camera3D camera3d_from_parts(float px, float py, float pz,
+        float tx, float ty, float tz, float ux, float uy, float uz,
+        float fovy, int32_t projection) {
+    Camera3D camera = { 0 };
+    camera.position = vec3(px, py, pz);
+    camera.target = vec3(tx, ty, tz);
+    camera.up = vec3(ux, uy, uz);
+    camera.fovy = fovy;
+    camera.projection = (int)projection;
+    return camera;
+}
+
+static Camera2D camera2d_from_parts(float ox, float oy, float tx, float ty,
+        float rotation, float zoom) {
+    Camera2D camera = { 0 };
+    camera.offset = vec2(ox, oy);
+    camera.target = vec2(tx, ty);
+    camera.rotation = rotation;
+    camera.zoom = zoom;
+    return camera;
+}
+
+static Ray ray_from_parts(float px, float py, float pz, float dx, float dy, float dz) {
+    Ray ray = { 0 };
+    ray.position = vec3(px, py, pz);
+    ray.direction = vec3(dx, dy, dz);
+    return ray;
+}
+
+static BoundingBox box_from_parts(float minX, float minY, float minZ,
+        float maxX, float maxY, float maxZ) {
+    BoundingBox box = { 0 };
+    box.min = vec3(minX, minY, minZ);
+    box.max = vec3(maxX, maxY, maxZ);
+    return box;
+}
+
+LEAN_EXPORT lean_obj_res rlw_update_camera(float px, float py, float pz,
+        float tx, float ty, float tz, float ux, float uy, float uz,
+        float fovy, int32_t projection, int32_t mode) {
+    Camera3D camera = camera3d_from_parts(px, py, pz, tx, ty, tz, ux, uy, uz, fovy, projection);
+    UpdateCamera(&camera, (int)mode);
+    return io_ok_bytes(&camera, sizeof(camera));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_camera_matrix(float px, float py, float pz,
+        float tx, float ty, float tz, float ux, float uy, float uz,
+        float fovy, int32_t projection) {
+    Camera3D camera = camera3d_from_parts(px, py, pz, tx, ty, tz, ux, uy, uz, fovy, projection);
+    Matrix matrix = GetCameraMatrix(camera);
+    return io_ok_bytes(&matrix, sizeof(matrix));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_screen_to_world_ray(float px, float py, float pz,
+        float tx, float ty, float tz, float ux, float uy, float uz,
+        float fovy, int32_t projection, float screenX, float screenY) {
+    Camera3D camera = camera3d_from_parts(px, py, pz, tx, ty, tz, ux, uy, uz, fovy, projection);
+    Ray ray = GetScreenToWorldRay(vec2(screenX, screenY), camera);
+    return io_ok_bytes(&ray, sizeof(ray));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_world_to_screen(float px, float py, float pz,
+        float tx, float ty, float tz, float ux, float uy, float uz,
+        float fovy, int32_t projection, float x, float y, float z) {
+    Camera3D camera = camera3d_from_parts(px, py, pz, tx, ty, tz, ux, uy, uz, fovy, projection);
+    Vector2 out = GetWorldToScreen(vec3(x, y, z), camera);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_world_to_screen_ex(float px, float py, float pz,
+        float tx, float ty, float tz, float ux, float uy, float uz,
+        float fovy, int32_t projection, float x, float y, float z,
+        int32_t width, int32_t height) {
+    Camera3D camera = camera3d_from_parts(px, py, pz, tx, ty, tz, ux, uy, uz, fovy, projection);
+    Vector2 out = GetWorldToScreenEx(vec3(x, y, z), camera, (int)width, (int)height);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_world_to_screen_2d(float ox, float oy,
+        float tx, float ty, float rotation, float zoom, float x, float y) {
+    Camera2D camera = camera2d_from_parts(ox, oy, tx, ty, rotation, zoom);
+    Vector2 out = GetWorldToScreen2D(vec2(x, y), camera);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_screen_to_world_2d(float ox, float oy,
+        float tx, float ty, float rotation, float zoom, float x, float y) {
+    Camera2D camera = camera2d_from_parts(ox, oy, tx, ty, rotation, zoom);
+    Vector2 out = GetScreenToWorld2D(vec2(x, y), camera);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT uint8_t rlw_check_collision_boxes(
+        float aMinX, float aMinY, float aMinZ, float aMaxX, float aMaxY, float aMaxZ,
+        float bMinX, float bMinY, float bMinZ, float bMaxX, float bMaxY, float bMaxZ) {
+    BoundingBox a = box_from_parts(aMinX, aMinY, aMinZ, aMaxX, aMaxY, aMaxZ);
+    BoundingBox b = box_from_parts(bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ);
+    return CheckCollisionBoxes(a, b) ? 1 : 0;
+}
+
+LEAN_EXPORT uint8_t rlw_check_collision_box_sphere(
+        float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+        float cx, float cy, float cz, float radius) {
+    BoundingBox box = box_from_parts(minX, minY, minZ, maxX, maxY, maxZ);
+    return CheckCollisionBoxSphere(box, vec3(cx, cy, cz), radius) ? 1 : 0;
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_ray_collision_sphere(
+        float px, float py, float pz, float dx, float dy, float dz,
+        float cx, float cy, float cz, float radius) {
+    Ray ray = ray_from_parts(px, py, pz, dx, dy, dz);
+    RayCollision out = GetRayCollisionSphere(ray, vec3(cx, cy, cz), radius);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_ray_collision_box(
+        float px, float py, float pz, float dx, float dy, float dz,
+        float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+    Ray ray = ray_from_parts(px, py, pz, dx, dy, dz);
+    BoundingBox box = box_from_parts(minX, minY, minZ, maxX, maxY, maxZ);
+    RayCollision out = GetRayCollisionBox(ray, box);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_ray_collision_triangle(
+        float px, float py, float pz, float dx, float dy, float dz,
+        float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3) {
+    Ray ray = ray_from_parts(px, py, pz, dx, dy, dz);
+    RayCollision out = GetRayCollisionTriangle(ray, vec3(x1, y1, z1), vec3(x2, y2, z2), vec3(x3, y3, z3));
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+/* ------------------------------------------------------------------------- */
+/* Gamepad, touch and gestures                                                */
+/* ------------------------------------------------------------------------- */
+
+LEAN_EXPORT uint8_t rlw_is_gamepad_available(int32_t gamepad) {
+    return IsGamepadAvailable((int)gamepad) ? 1 : 0;
+}
+
+LEAN_EXPORT uint8_t rlw_is_gamepad_button_down(int32_t gamepad, int32_t button) {
+    return IsGamepadButtonDown((int)gamepad, (int)button) ? 1 : 0;
+}
+
+LEAN_EXPORT uint8_t rlw_is_gamepad_button_pressed(int32_t gamepad, int32_t button) {
+    return IsGamepadButtonPressed((int)gamepad, (int)button) ? 1 : 0;
+}
+
+LEAN_EXPORT uint8_t rlw_is_gamepad_button_released(int32_t gamepad, int32_t button) {
+    return IsGamepadButtonReleased((int)gamepad, (int)button) ? 1 : 0;
+}
+
+LEAN_EXPORT uint8_t rlw_is_gamepad_button_up(int32_t gamepad, int32_t button) {
+    return IsGamepadButtonUp((int)gamepad, (int)button) ? 1 : 0;
+}
+
+LEAN_EXPORT int32_t rlw_get_gamepad_button_pressed(void) {
+    return GetGamepadButtonPressed();
+}
+
+LEAN_EXPORT int32_t rlw_get_gamepad_axis_count(int32_t gamepad) {
+    return GetGamepadAxisCount((int)gamepad);
+}
+
+LEAN_EXPORT float rlw_get_gamepad_axis_movement(int32_t gamepad, int32_t axis) {
+    return GetGamepadAxisMovement((int)gamepad, (int)axis);
+}
+
+LEAN_EXPORT int32_t rlw_set_gamepad_mappings(lean_object *mappings) {
+    return SetGamepadMappings(lean_string_cstr(mappings));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_touch_x(void) { return io_ok_int32(GetTouchX()); }
+LEAN_EXPORT lean_obj_res rlw_get_touch_y(void) { return io_ok_int32(GetTouchY()); }
+LEAN_EXPORT int32_t rlw_get_touch_point_id(int32_t index) { return GetTouchPointId((int)index); }
+LEAN_EXPORT lean_obj_res rlw_get_touch_point_count(void) { return io_ok_int32(GetTouchPointCount()); }
+
+LEAN_EXPORT lean_obj_res rlw_get_touch_position(int32_t index) {
+    Vector2 out = GetTouchPosition((int)index);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_gestures_enabled(uint32_t flags) {
+    SetGesturesEnabled((unsigned int)flags);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT uint8_t rlw_is_gesture_detected(uint32_t gesture) {
+    return IsGestureDetected((unsigned int)gesture) ? 1 : 0;
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_gesture_detected(void) { return io_ok_int32(GetGestureDetected()); }
+LEAN_EXPORT lean_obj_res rlw_get_gesture_hold_duration(void) { return io_ok_float32(GetGestureHoldDuration()); }
+LEAN_EXPORT lean_obj_res rlw_get_gesture_drag_angle(void) { return io_ok_float32(GetGestureDragAngle()); }
+LEAN_EXPORT lean_obj_res rlw_get_gesture_pinch_angle(void) { return io_ok_float32(GetGesturePinchAngle()); }
+
+LEAN_EXPORT lean_obj_res rlw_get_gesture_drag_vector(void) {
+    Vector2 out = GetGestureDragVector();
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_gesture_pinch_vector(void) {
+    Vector2 out = GetGesturePinchVector();
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+/* ------------------------------------------------------------------------- */
+/* Window, clipboard and random extras                                        */
+/* ------------------------------------------------------------------------- */
+
+static lean_obj_res io_ok_string(const char *value) {
+    if (value == NULL) return io_ok_bytes("", 0);
+    return io_ok_bytes(value, strlen(value));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_window_position(void) {
+    Vector2 out = GetWindowPosition();
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT int32_t rlw_get_current_monitor(void) { return GetCurrentMonitor(); }
+
+LEAN_EXPORT lean_obj_res rlw_get_monitor_position(int32_t monitor) {
+    Vector2 out = GetMonitorPosition((int)monitor);
+    return io_ok_bytes(&out, sizeof(out));
+}
+
+LEAN_EXPORT int32_t rlw_get_monitor_physical_width(int32_t monitor) {
+    return GetMonitorPhysicalWidth((int)monitor);
+}
+
+LEAN_EXPORT int32_t rlw_get_monitor_physical_height(int32_t monitor) {
+    return GetMonitorPhysicalHeight((int)monitor);
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_monitor_name(int32_t monitor) {
+    return io_ok_string(GetMonitorName((int)monitor));
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_window_min_size(int32_t width, int32_t height) {
+    SetWindowMinSize((int)width, (int)height);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_window_max_size(int32_t width, int32_t height) {
+    SetWindowMaxSize((int)width, (int)height);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_window_focused(void) {
+    SetWindowFocused();
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_clear_window_state(uint32_t flags) {
+    ClearWindowState((unsigned int)flags);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT uint8_t rlw_is_window_state(uint32_t flags) {
+    return IsWindowState((unsigned int)flags) ? 1 : 0;
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_window_icon(size_t imageHandle) {
+    Image *image = (Image *)imageHandle;
+    if (image != NULL) SetWindowIcon(*image);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_clipboard_text(void) {
+    return io_ok_string(GetClipboardText());
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_clipboard_text(lean_object *text) {
+    SetClipboardText(lean_string_cstr(text));
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_clipboard_image(void) {
+    Image image = GetClipboardImage();
+    return io_ok_usize((size_t)image_alloc(image));
+}
+
+LEAN_EXPORT lean_obj_res rlw_set_random_seed(uint32_t seed) {
+    SetRandomSeed((unsigned int)seed);
+    return io_ok_unit();
+}
+
+LEAN_EXPORT int32_t rlw_get_random_value(int32_t min, int32_t max) {
+    return GetRandomValue((int)min, (int)max);
+}
+
+LEAN_EXPORT lean_obj_res rlw_open_url(lean_object *url) {
+    OpenURL(lean_string_cstr(url));
+    return io_ok_unit();
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_application_directory(void) {
+    return io_ok_string(GetApplicationDirectory());
+}
+
+LEAN_EXPORT uint8_t rlw_is_file_dropped(void) {
+    return IsFileDropped() ? 1 : 0;
+}

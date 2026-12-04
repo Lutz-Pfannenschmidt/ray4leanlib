@@ -13,7 +13,7 @@ export PATH="$ELAN_HOME/bin:$PATH"
 export LEAN_CC="$root/scripts/cc.sh"
 
 if [ "$#" -eq 0 ]; then
-  set -- basicWindow inputDemo textureDemo threeD audioDemo
+  set -- basicWindow inputDemo textureDemo textDemo modelDemo shaderDemo musicDemo threeD audioDemo
 fi
 
 exec lake build "$@"

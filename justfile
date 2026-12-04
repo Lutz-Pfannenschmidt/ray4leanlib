@@ -12,7 +12,7 @@ build:
 
 # Build only the example executables.
 examples:
-    ./scripts/build.sh basicWindow inputDemo textureDemo threeD audioDemo
+    ./scripts/build.sh basicWindow inputDemo textureDemo textDemo modelDemo shaderDemo musicDemo threeD audioDemo
 
 # Run the headless value/collision tests.
 test:
@@ -29,3 +29,15 @@ screenshots: examples
 # Remove Lean build artifacts.
 clean:
     rm -rf .lake
+
+# Run the window smoke test under Xvfb when available.
+window-test:
+    ./scripts/test-window.sh
+
+# Run the headless tests under valgrind when available.
+valgrind:
+    ./scripts/test-valgrind.sh
+
+# Check checked-in screenshot dimensions.
+screenshot-check:
+    python3 scripts/check-screenshots.py

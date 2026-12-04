@@ -21,6 +21,25 @@ def unloadWave (wave : Wave) : IO Unit := unloadWaveRaw wave.ptr
 def loadSound (fileName : String) : IO Sound := do
   return { ptr := ← loadSoundRaw fileName }
 
+/-- Load a sound, returning `none` if raylib reports it invalid. -/
+def loadSound? (fileName : String) : IO (Option Sound) := do
+  let sound ← loadSound fileName
+  if isSoundValidRaw sound.ptr then
+    return some sound
+  else
+    unloadSoundRaw sound.ptr
+    return none
+
+/-- Run `body` with a valid sound and always unload it. -/
+def withSound {α : Type} (fileName : String) (body : Sound → IO α) : IO (Option α) := do
+  match ← loadSound? fileName with
+  | none => return none
+  | some sound =>
+    try
+      return some (← body sound)
+    finally
+      unloadSoundRaw sound.ptr
+
 def loadSoundFromWave (wave : Wave) : IO Sound := do
   return { ptr := ← loadSoundFromWaveRaw wave.ptr }
 
@@ -40,6 +59,14 @@ def setSoundPan (sound : Sound) (pan : Float32) : IO Unit :=
 
 def loadMusicStream (fileName : String) : IO Music := do
   return { ptr := ← loadMusicStreamRaw fileName }
+
+/-- Load a music stream and always unload it afterwards. -/
+def withMusic {α : Type} (fileName : String) (body : Music → IO α) : IO α := do
+  let music ← loadMusicStream fileName
+  try
+    body music
+  finally
+    unloadMusicStreamRaw music.ptr
 
 def unloadMusicStream (music : Music) : IO Unit := unloadMusicStreamRaw music.ptr
 def playMusicStream (music : Music) : IO Unit := playMusicStreamRaw music.ptr

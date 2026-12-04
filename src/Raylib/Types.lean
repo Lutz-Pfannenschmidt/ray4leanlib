@@ -159,6 +159,57 @@ structure Camera3D where
   projection : CameraProjection := CameraProjection.perspective
   deriving Repr, Inhabited
 
+private def readU32At (bytes : ByteArray) (offset : Nat) : UInt32 :=
+  (bytes.get! offset).toUInt32 |||
+  ((bytes.get! (offset + 1)).toUInt32 <<< 8) |||
+  ((bytes.get! (offset + 2)).toUInt32 <<< 16) |||
+  ((bytes.get! (offset + 3)).toUInt32 <<< 24)
+
+private def readI32At (bytes : ByteArray) (offset : Nat) : Int32 :=
+  (readU32At bytes offset).toInt32
+
+private def readF32At (bytes : ByteArray) (offset : Nat) : Float32 :=
+  Float32.ofBits (readU32At bytes offset)
+
+namespace Camera3D
+
+/-- Decode the 44-byte C `Camera3D` representation returned by the shim. -/
+def ofBytes (bytes : ByteArray) : Camera3D :=
+  if bytes.size < 44 then {} else
+  { position := { x := readF32At bytes 0, y := readF32At bytes 4, z := readF32At bytes 8 }
+    target := { x := readF32At bytes 12, y := readF32At bytes 16, z := readF32At bytes 20 }
+    up := { x := readF32At bytes 24, y := readF32At bytes 28, z := readF32At bytes 32 }
+    fovy := readF32At bytes 36
+    projection := readI32At bytes 40 }
+
+end Camera3D
+
+structure Matrix where
+  m0 : Float32 := 1
+  m4 : Float32 := 0
+  m8 : Float32 := 0
+  m12 : Float32 := 0
+  m1 : Float32 := 0
+  m5 : Float32 := 1
+  m9 : Float32 := 0
+  m13 : Float32 := 0
+  m2 : Float32 := 0
+  m6 : Float32 := 0
+  m10 : Float32 := 1
+  m14 : Float32 := 0
+  m3 : Float32 := 0
+  m7 : Float32 := 0
+  m11 : Float32 := 0
+  m15 : Float32 := 1
+  deriving Repr, DecidableEq, Inhabited
+
+structure Quaternion where
+  x : Float32 := 0
+  y : Float32 := 0
+  z : Float32 := 0
+  w : Float32 := 1
+  deriving Repr, DecidableEq, Inhabited
+
 structure Texture2D where
   id : UInt32 := 0
   width : Int32 := 0
@@ -213,5 +264,44 @@ structure Ray where
   position : Vector3 := {}
   direction : Vector3 := { z := 1 }
   deriving Repr, DecidableEq, Inhabited
+
+structure RayCollision where
+  hit : Bool := false
+  distance : Float32 := 0
+  point : Vector3 := {}
+  normal : Vector3 := {}
+  deriving Repr, DecidableEq, Inhabited
+
+namespace RayCollision
+
+/-- Decode the 32-byte C `RayCollision` representation returned by the shim. -/
+def ofBytes (bytes : ByteArray) : RayCollision :=
+  if bytes.size < 32 then {} else
+  { hit := (bytes.get! 0) != 0
+    distance := readF32At bytes 4
+    point := { x := readF32At bytes 8, y := readF32At bytes 12, z := readF32At bytes 16 }
+    normal := { x := readF32At bytes 20, y := readF32At bytes 24, z := readF32At bytes 28 } }
+
+end RayCollision
+
+/-- A raylib `Font` owned by the C side. -/
+structure Font where
+  ptr : USize := 0
+  deriving Repr, Inhabited
+
+/-- A raylib `Mesh` owned by the C side. -/
+structure Mesh where
+  ptr : USize := 0
+  deriving Repr, Inhabited
+
+/-- A raylib `Model` owned by the C side. -/
+structure Model where
+  ptr : USize := 0
+  deriving Repr, Inhabited
+
+/-- A raylib `Shader` owned by the C side. -/
+structure Shader where
+  ptr : USize := 0
+  deriving Repr, Inhabited
 
 end Raylib

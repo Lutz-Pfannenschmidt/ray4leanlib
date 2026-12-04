@@ -23,11 +23,14 @@ therefore see plain Lean values and `IO` actions, not raw C layout.
 `Texture2D`, `BoundingBox`, and `Ray` are Lean structures.  Passing them to the
 shim is cheap: their fields are unboxed scalars at the FFI boundary.
 
-`Image`, `RenderTexture`, `Wave`, `Sound`, and `Music` are handles.  The shim
-allocates a small C struct, returns its address as a `USize`, and the matching
-`unload...` function releases both the raylib resource and the C allocation.
-This is explicit because raylib resources are not generally safe to release from a
-foreign finalizer thread.
+`Image`, `RenderTexture`, `Wave`, `Sound`, `Music`, `Font`, `Mesh`, `Model`,
+and `Shader` are handles.  The shim allocates a small C struct, returns its
+address as a `USize`, and the matching `unload...` function releases both the
+raylib resource and the C allocation.  This is explicit because raylib resources
+are not generally safe to release from a foreign finalizer thread.
+
+Each file-backed loader also has a `load*?` variant returning `Option`, plus a
+scoped `with*` helper that unloads on both success and exception.
 
 ## State queries are `IO`
 

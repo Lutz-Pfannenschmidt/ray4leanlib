@@ -31,4 +31,55 @@ def showCursor : IO Unit := showCursorRaw
 def hideCursor : IO Unit := hideCursorRaw
 def isCursorHidden : IO Bool := isCursorHiddenRaw
 
+/-! ## Gamepad -/
+
+def isGamepadAvailable (gamepad : Int32) : Bool := isGamepadAvailableRaw gamepad
+def isGamepadButtonDown (gamepad : Int32) (button : GamepadButton) : Bool :=
+  isGamepadButtonDownRaw gamepad button
+def isGamepadButtonPressed (gamepad : Int32) (button : GamepadButton) : Bool :=
+  isGamepadButtonPressedRaw gamepad button
+def isGamepadButtonReleased (gamepad : Int32) (button : GamepadButton) : Bool :=
+  isGamepadButtonReleasedRaw gamepad button
+def isGamepadButtonUp (gamepad : Int32) (button : GamepadButton) : Bool :=
+  isGamepadButtonUpRaw gamepad button
+def getGamepadButtonPressed : Int32 := getGamepadButtonPressedRaw ()
+def getGamepadAxisCount (gamepad : Int32) : Int32 := getGamepadAxisCountRaw gamepad
+def getGamepadAxisMovement (gamepad : Int32) (axis : GamepadAxis) : Float32 :=
+  getGamepadAxisMovementRaw gamepad axis
+def setGamepadMappings (mappings : String) : Int32 := setGamepadMappingsRaw mappings
+
+/-! ## Touch -/
+
+def getTouchX : IO Int32 := getTouchXRaw
+def getTouchY : IO Int32 := getTouchYRaw
+private def readF32 (bytes : ByteArray) (offset : Nat) : Float32 :=
+  Float32.ofBits ((bytes.get! offset).toUInt32 |||
+    ((bytes.get! (offset + 1)).toUInt32 <<< 8) |||
+    ((bytes.get! (offset + 2)).toUInt32 <<< 16) |||
+    ((bytes.get! (offset + 3)).toUInt32 <<< 24))
+
+def getTouchPosition (index : Int32) : IO Vector2 := do
+  let bytes ← getTouchPositionRaw index
+  if bytes.size < 8 then return {}
+  return { x := readF32 bytes 0, y := readF32 bytes 4 }
+def getTouchPointId (index : Int32) : Int32 := getTouchPointIdRaw index
+def getTouchPointCount : IO Int32 := getTouchPointCountRaw
+
+/-! ## Gestures -/
+
+def setGesturesEnabled (flags : Gesture) : IO Unit := setGesturesEnabledRaw flags
+def isGestureDetected (gesture : Gesture) : Bool := isGestureDetectedRaw gesture
+def getGestureDetected : IO Int32 := getGestureDetectedRaw
+def getGestureHoldDuration : IO Float32 := getGestureHoldDurationRaw
+def getGestureDragVector : IO Vector2 := do
+  let bytes ← getGestureDragVectorRaw ()
+  if bytes.size < 8 then return {}
+  return { x := readF32 bytes 0, y := readF32 bytes 4 }
+def getGestureDragAngle : IO Float32 := getGestureDragAngleRaw
+def getGesturePinchVector : IO Vector2 := do
+  let bytes ← getGesturePinchVectorRaw ()
+  if bytes.size < 8 then return {}
+  return { x := readF32 bytes 0, y := readF32 bytes 4 }
+def getGesturePinchAngle : IO Float32 := getGesturePinchAngleRaw
+
 end Raylib

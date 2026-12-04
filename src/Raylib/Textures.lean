@@ -38,6 +38,25 @@ end Texture2D
 def loadImage (fileName : String) : IO Image := do
   return { ptr := ← loadImageRaw fileName }
 
+/-- Load an image, returning `none` if raylib reports it invalid. -/
+def loadImage? (fileName : String) : IO (Option Image) := do
+  let image := ← loadImage fileName
+  if isImageValidRaw image.ptr then
+    return some image
+  else
+    unloadImageRaw image.ptr
+    return none
+
+/-- Run `body` with a valid image and always unload it. -/
+def withImage {α : Type} (fileName : String) (body : Image → IO α) : IO (Option α) := do
+  match ← loadImage? fileName with
+  | none => return none
+  | some image =>
+    try
+      return some (← body image)
+    finally
+      unloadImageRaw image.ptr
+
 def unloadImage (image : Image) : IO Unit := unloadImageRaw image.ptr
 def isImageValid (image : Image) : Bool := isImageValidRaw image.ptr
 def genImageColor (width height : Int32) (color : Color) : IO Image := do
@@ -84,6 +103,25 @@ def imageColorBrightness (image : Image) (brightness : Int32) : IO Unit :=
 
 def loadTexture (fileName : String) : IO Texture2D := do
   return Texture2D.ofBytes (← loadTextureRaw fileName)
+
+/-- Load a texture, returning `none` if raylib reports it invalid. -/
+def loadTexture? (fileName : String) : IO (Option Texture2D) := do
+  let texture := ← loadTexture fileName
+  if isTextureValidRaw texture.id texture.width texture.height then
+    return some texture
+  else
+    unloadTextureRaw texture.id texture.width texture.height
+    return none
+
+/-- Run `body` with a valid texture and always unload it. -/
+def withTexture {α : Type} (fileName : String) (body : Texture2D → IO α) : IO (Option α) := do
+  match ← loadTexture? fileName with
+  | none => return none
+  | some texture =>
+    try
+      return some (← body texture)
+    finally
+      unloadTextureRaw texture.id texture.width texture.height
 
 def loadTextureFromImage (image : Image) : IO Texture2D := do
   return Texture2D.ofBytes (← loadTextureFromImageRaw image.ptr)
@@ -133,5 +171,14 @@ def endTextureMode : IO Unit := endTextureModeRaw
 /-- The color texture owned by a render texture.  Do not unload it separately. -/
 def getRenderTextureTexture (target : RenderTexture) : IO Texture2D := do
   return Texture2D.ofBytes (← getRenderTextureTextureRaw target.ptr)
+
+/-- Run `body` with a render texture and always unload it. -/
+def withRenderTexture {α : Type} (width height : Int32)
+    (body : RenderTexture → IO α) : IO α := do
+  let target ← loadRenderTexture width height
+  try
+    body target
+  finally
+    unloadRenderTexture target
 
 end Raylib

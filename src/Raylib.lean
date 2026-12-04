@@ -8,3 +8,4 @@ import Raylib.Text
 import Raylib.Textures
 import Raylib.Models
 import Raylib.Audio
+import Raylib.Shaders
