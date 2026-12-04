@@ -1,0 +1,16 @@
+.elan/
+.deps/
+.lake/
+scratch/
+docs/logs/
+/generated-checker.png
+/basic-window.png
+/input-demo.png
+/texture-demo.png
+/three-d.png
+/audio-demo.png
+*.olean
+*.ilean
+*.trace
+*.hash
+.DS_Store
