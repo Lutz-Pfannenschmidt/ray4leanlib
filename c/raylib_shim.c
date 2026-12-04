@@ -1678,3 +1678,11 @@ LEAN_EXPORT lean_obj_res rlw_get_application_directory(void) {
 LEAN_EXPORT uint8_t rlw_is_file_dropped(void) {
     return IsFileDropped() ? 1 : 0;
 }
+
+LEAN_EXPORT lean_obj_res rlw_get_gamepad_name(int32_t gamepad) {
+    return io_ok_string(GetGamepadName((int)gamepad));
+}
+
+LEAN_EXPORT lean_obj_res rlw_get_key_name(int32_t key) {
+    return io_ok_string(GetKeyName((int)key));
+}

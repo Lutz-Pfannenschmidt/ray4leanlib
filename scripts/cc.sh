@@ -10,4 +10,11 @@ cc_bin="${CC:-clang}"
 if ! command -v "$cc_bin" >/dev/null 2>&1; then
   cc_bin=cc
 fi
-exec "$cc_bin" --sysroot=/ -L"$lean_prefix/lib" "$@"
+case "$(uname -s)" in
+  Linux)
+    exec "$cc_bin" --sysroot=/ -L"$lean_prefix/lib" "$@"
+    ;;
+  *)
+    exec "$cc_bin" -L"$lean_prefix/lib" "$@"
+    ;;
+esac

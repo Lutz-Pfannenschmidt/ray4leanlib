@@ -106,7 +106,7 @@ just screenshots
 * Focused binding, not all 619 raylib symbols; see [coverage](docs/COVERAGE.md).
 * Resources require explicit `unload...` calls; `with*` helpers are exception-safe.
 * Use `just build` or `./scripts/build.sh`; bare `lake build` only builds the library.
-* Linux x86_64 only.
+* Linux x86_64 tested; see [portability notes](docs/PORTABILITY.md).
 
 ## License
 

@@ -652,4 +652,9 @@ opaque getApplicationDirectoryRaw : IO ByteArray
 @[extern "rlw_is_file_dropped"]
 opaque isFileDroppedRaw : IO Bool
 
+@[extern "rlw_get_gamepad_name"]
+opaque getGamepadNameRaw (gamepad : Int32) : IO ByteArray
+@[extern "rlw_get_key_name"]
+opaque getKeyNameRaw (key : Key) : IO ByteArray
+
 end Raylib

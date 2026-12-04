@@ -47,6 +47,10 @@ def getGamepadAxisCount (gamepad : Int32) : Int32 := getGamepadAxisCountRaw game
 def getGamepadAxisMovement (gamepad : Int32) (axis : GamepadAxis) : Float32 :=
   getGamepadAxisMovementRaw gamepad axis
 def setGamepadMappings (mappings : String) : Int32 := setGamepadMappingsRaw mappings
+def getGamepadName (gamepad : Int32) : IO String := do
+  return String.fromUTF8! (← getGamepadNameRaw gamepad)
+def getKeyName (key : Key) : IO String := do
+  return String.fromUTF8! (← getKeyNameRaw key)
 
 /-! ## Touch -/
 
